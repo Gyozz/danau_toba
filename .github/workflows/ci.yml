@@ -26,3 +26,21 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t danau-toba-ci .
+
+  deploy:
+    needs: test-and-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy website
+        run: |
+          docker compose up -d --build
+
+      - name: Check deployment
+        run: |
+          docker compose ps
+          curl -f http://localhost:8081
